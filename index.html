@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rock Paper Scissors</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #89f7fe, #66a6ff);
+    text-align: center;
+    color: #333;
+    padding: 40px;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  #user-area {
+    margin: 20px 0;
+  }
+
+  input {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 1px solid #333;
+  }
+
+  button {
+    background-color: #fff;
+    border: 2px solid #333;
+    border-radius: 10px;
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background-color: #333;
+    color: white;
+  }
+
+  .choices {
+    margin: 20px;
+  }
+
+  .choice-img {
+    width: 120px;
+    height: 120px;
+    margin: 10px;
+    border-radius: 10px;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .choice-img:hover {
+    border: 3px solid #333;
+    transform: scale(1.05);
+  }
+
+  #result {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+  }
+
+  #scoreboard {
+    margin-top: 30px;
+    font-size: 18px;
+    background-color: rgba(255, 255, 255, 0.7);
+    display: inline-block;
+    padding: 15px 30px;
+    border-radius: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+
+  th, td {
+    border-bottom: 1px solid #aaa;
+    padding: 8px;
+  }
+
+  th {
+    background-color: #333;
+    color: white;
+  }
+</style>
+</head>
+<body>
+  <h1>🪨📄✂️ Rock Paper Scissors</h1>
+
+  <div id="user-area">
+    <input type="text" id="username" placeholder="Enter your name">
+    <button onclick="addUser()">Add User</button>
+  </div>
+
+  <div id="game-area" style="display:none;">
+    <h2 id="welcome"></h2>
+
+    <div class="choices">
+      <img src="https://cdn-icons-png.flaticon.com/512/707/707682.png" alt="Rock" class="choice-img" onclick="play('rock')">
+      <img src="https://cdn-icons-png.flaticon.com/512/606/606795.png" alt="Paper" class="choice-img" onclick="play('paper')">
+      <img src="https://cdn-icons-png.flaticon.com/512/3132/3132451.png" alt="Scissors" class="choice-img" onclick="play('scissors')">
+    </div>
+
+    <div id="result"></div>
+
+    <div id="scoreboard">
+      <h3>🏆 Scoreboard</h3>
+      <table id="scoreTable">
+        <tr><th>User</th><th>Wins</th><th>Losses</th><th>Ties</th></tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const users = {}; // {username: {wins, losses, ties}}
+    let currentUser = "";
+    
+    function addUser() {
+      const name = document.getElementById("username").value.trim();
+      if (name === "") {
+        alert("Please enter a username.");
+        return;
+      }
+      if (!users[name]) {
+        users[name] = { wins: 0, losses: 0, ties: 0 };
+      }
+      currentUser = name;
+      document.getElementById("username").value = "";
+      document.getElementById("welcome").innerText = `Welcome, ${currentUser}! Choose your move:`;
+      document.getElementById("user-area").style.display = "none";
+      document.getElementById("game-area").style.display = "block";
+      updateScoreboard();
+    }
+
+    function play(playerChoice) {
+      const choices = ["rock", "paper", "scissors"];
+      const computerChoice = choices[Math.floor(Math.random() * 3)];
+      let result = "";
+
+      if (playerChoice === computerChoice) {
+        result = `It's a tie! You both chose ${playerChoice}.`;
+        users[currentUser].ties++;
+      } else if (
+        (playerChoice === "rock" && computerChoice === "scissors") ||
+        (playerChoice === "scissors" && computerChoice === "paper") ||
+        (playerChoice === "paper" && computerChoice === "rock")
+      ) {
+        result = `🎉 ${currentUser} wins! ${playerChoice} beats ${computerChoice}.`;
+        users[currentUser].wins++;
+      } else {
+        result = `😢 You lose! ${computerChoice} beats ${playerChoice}.`;
+        users[currentUser].losses++;
+      }
+
+      document.getElementById("result").innerText = result;
+      updateScoreboard();
+    }
+
+    function updateScoreboard() {
+      const table = document.getElementById("scoreTable");
+      // Clear existing rows except header
+      table.innerHTML = "<tr><th>User</th><th>Wins</th><th>Losses</th><th>Ties</th></tr>";
+      for (const user in users) {
+        const row = `<tr>
+            <td>${user}</td>
+            <td>${users[user].wins}</td>
+            <td>${users[user].losses}</td>
+            <td>${users[user].ties}</td>
+          </tr>`;
+        table.innerHTML += row;
+      }
+    }
+  </script>
+</body>
+</html>
